@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warung Uti</title>
+    <!-- Google Fonts: Inter untuk tampilan modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN untuk styling yang cepat dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8; /* Latar belakang yang cerah */
+        }
+        .modal {
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal-enter-from {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .modal-enter-from .modal-content {
+            transform: scale(0.95);
+        }
+        .modal-enter-to {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-enter-to .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md py-6">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">Warung Uti</h1>
+            <p class="text-lg text-gray-500 mt-2">Masakan rumahan dengan cita rasa istimewa</p>
+        </div>
+    </header>
+
+    <!-- Bagian Produk -->
+    <main class="container mx-auto px-4 py-12">
+        <h2 class="text-3xl md:text-4xl font-semibold text-center text-gray-800 mb-8">Pilihan Menu</h2>
+        
+        <!-- Grid untuk daftar produk -->
+        <div id="product-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Kartu Produk akan di-generate oleh JavaScript di sini -->
+        </div>
+    </main>
+
+    <!-- Modal untuk Detail Produk dan Pemesanan -->
+    <div id="product-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 modal modal-enter-from">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-auto modal-content">
+            <!-- Tombol Tutup -->
+            <div class="flex justify-end p-4">
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 pt-0">
+                <!-- Gambar Produk di Modal -->
+                <img id="modal-product-image" src="" alt="Gambar Produk" class="w-full h-64 object-cover rounded-lg mb-4">
+                
+                <!-- Nama dan Deskripsi Produk -->
+                <h3 id="modal-product-name" class="text-2xl font-bold mb-2"></h3>
+                <p id="modal-product-description" class="text-gray-600 mb-6"></p>
+
+                <!-- Formulir Pemesanan -->
+                <form id="order-form">
+                    <div class="mb-4">
+                        <label for="order-date" class="block text-sm font-medium text-gray-700">Tanggal dan Hari</label>
+                        <input type="date" id="order-date" class="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="order-qty" class="block text-sm font-medium text-gray-700">Jumlah (porsi)</label>
+                        <input type="number" id="order-qty" min="1" value="1" class="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    
+                    <!-- Tombol untuk WhatsApp -->
+                    <button type="submit" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                        Beli via WhatsApp
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Data produk dalam format JavaScript
+            const products = [
+                {
+                    id: 'ayam-bakar',
+                    name: 'Ayam Bakar',
+                    description: 'Ayam bakar bumbu rujak pedas manis, disajikan dengan sambal dan lalapan segar.',
+                    image: 'https://files.catbox.moe/1d88a8.jpg'
+                },
+                {
+                    id: 'ayam-geprek',
+                    name: 'Ayam Geprek',
+                    description: 'Ayam goreng tepung renyah dengan sambal geprek super pedas, cocok untuk Anda pecinta pedas.',
+                    image: 'https://files.catbox.moe/pkzirh.jpg'
+                },
+                {
+                    id: 'ayam-suwir',
+                    name: 'Ayam Suwir',
+                    description: 'Ayam suwir bumbu pedas, dimasak dengan rempah-rempah pilihan. Gurih dan nikmat!',
+                    image: 'https://files.catbox.moe/ank2ia.jpg'
+                },
+                {
+                    id: 'nasi-goreng',
+                    name: 'Nasi Goreng',
+                    description: 'Nasi goreng kampung dengan telur, sosis, dan suwiran ayam, dijamin bikin kenyang.',
+                    image: 'https://files.catbox.moe/jkleph.jpg'
+                },
+            ];
+
+            // Dapatkan referensi elemen-elemen DOM
+            const productList = document.getElementById('product-list');
+            const productModal = document.getElementById('product-modal');
+            const modalImage = document.getElementById('modal-product-image');
+            const modalName = document.getElementById('modal-product-name');
+            const modalDesc = document.getElementById('modal-product-description');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const orderForm = document.getElementById('order-form');
+
+            // Fungsi untuk menampilkan modal
+            const showModal = () => {
+                productModal.classList.remove('modal-enter-from');
+                productModal.classList.add('modal-enter-to');
+            };
+
+            // Fungsi untuk menyembunyikan modal
+            const hideModal = () => {
+                productModal.classList.remove('modal-enter-to');
+                productModal.classList.add('modal-enter-from');
+            };
+
+            // Generate kartu produk secara dinamis
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden';
+                productCard.innerHTML = `
+                    <img src="${product.image}" alt="Gambar ${product.name}" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">${product.name}</h3>
+                        <p class="text-gray-500 text-sm mb-4">${product.description}</p>
+                        <button class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 rounded-lg transition-colors duration-200 buy-btn" data-id="${product.id}">
+                            Beli Sekarang
+                        </button>
+                    </div>
+                `;
+                productList.appendChild(productCard);
+            });
+
+            // Tambahkan event listener untuk tombol "Beli Sekarang"
+            productList.addEventListener('click', (event) => {
+                if (event.target.classList.contains('buy-btn')) {
+                    const productId = event.target.dataset.id;
+                    const selectedProduct = products.find(p => p.id === productId);
+
+                    if (selectedProduct) {
+                        // Isi konten modal
+                        modalImage.src = selectedProduct.image;
+                        modalImage.alt = `Gambar ${selectedProduct.name}`;
+                        modalName.textContent = selectedProduct.name;
+                        modalDesc.textContent = selectedProduct.description;
+                        
+                        // Atur data produk pada form untuk digunakan saat submit
+                        orderForm.dataset.productName = selectedProduct.name;
+                        
+                        // Tampilkan modal
+                        showModal();
+                    }
+                }
+            });
+
+            // Event listener untuk tombol tutup modal
+            closeModalBtn.addEventListener('click', hideModal);
+            productModal.addEventListener('click', (event) => {
+                if (event.target.id === 'product-modal') {
+                    hideModal();
+                }
+            });
+
+            // Event listener untuk form pemesanan
+            orderForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                const productName = event.target.dataset.productName;
+                const dateInput = document.getElementById('order-date').value;
+                const qtyInput = document.getElementById('order-qty').value;
+                
+                // Pastikan input tidak kosong
+                if (!dateInput || !qtyInput) {
+                    alert('Mohon lengkapi Tanggal dan Hari serta Jumlah produk.');
+                    return;
+                }
+                
+                // Mendapatkan hari dari tanggal yang dipilih
+                const date = new Date(dateInput);
+                const dayOptions = { weekday: 'long' };
+                const day = new Intl.DateTimeFormat('id-ID', dayOptions).format(date);
+
+                // Format tanggal menjadi "dd-mm-yyyy"
+                const formattedDate = date.toLocaleDateString('id-ID', { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+                // Pesan WhatsApp yang akan dikirim
+                const message = `Hallo permisi, saya ingin membeli ${productName} sebanyak ${qtyInput} porsi untuk tanggal ${formattedDate} (${day}). Apakah bisa?`;
+                const encodedMessage = encodeURIComponent(message);
+                
+                // Nomor WhatsApp tujuan
+                const phoneNumber = '6285816148963';
+                
+                // Buat link WhatsApp
+                const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+                
+                // Buka tab baru dengan link WhatsApp
+                window.open(whatsappUrl, '_blank');
+                
+                // Sembunyikan modal setelah link dibuka
+                hideModal();
+            });
+        });
+    </script>
+</body>
+</html>
+
